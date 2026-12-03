@@ -2,23 +2,6 @@
 
 These animations show how a resonator network solves 9×9 Sudoku puzzles. Part 1 shows it as a discrete-time algorithm on hypervectors, and Part 2 as a network of coupled phase oscillators that computes the same thing in continuous time.
 
-## How the network represents a Sudoku
-
-- **Digits are random hypervectors.** Each digit *d* = 1, …, 9 gets a codeword **v**<sub>*d*</sub>. A codeword is a vector of *D* complex numbers of magnitude 1, each with a random phase. In high dimensions such random codewords are nearly orthogonal.
-- **Binding is element-wise multiplication** (⊙). Multiplying by the complex conjugate undoes it (unbinding).
-- **Each row, column and box has a target.** The target **t**<sub>*u*</sub> of unit *u* is the binding of the codewords of the digits missing from that unit. When the unit's blank cells hold the right digits, their codewords bind to exactly **t**<sub>*u*</sub>, whichever cell holds which digit.
-- **Each blank cell has an estimate.** Blank cell *c* holds a phasor vector **x**<sub>*c*</sub>, which starts random. Its candidates *C*<sub>*c*</sub> are the digits not yet given in its row, column or box.
-
-## One update of a blank cell
-
-1. **Unbind.** For each of its three units, the cell unbinds the current estimates of the unit's other blank cells from the target: **t**<sub>*u*</sub> ⊙ ∏ conj(**x**<sub>*c′*</sub>). If those cells were right, the result is exactly the codeword of the digit cell *c* needs. The three messages (row, column, box) are combined into the residual **r**<sub>*c*</sub>.
-2. **Clean up.** The residual is compared with the codewords of the candidate digits. A softmax turns the similarities into weights *p*<sub>*c*</sub>(*d*), and the new estimate is the weighted sum Σ<sub>*d*</sub> *p*<sub>*c*</sub>(*d*) **v**<sub>*d*</sub>, normalised element by element.
-3. **Read out.** The cell's digit is the candidate with the largest weight.
-
-The cells are updated one at a time, in a new random order every iteration, and each update uses the latest estimates of the others. The network stops as soon as the read-out grid is a valid solution.
-
----
-
 ## Part 1: the resonator network
 
 ### Restarts
@@ -92,14 +75,3 @@ The puzzle has sparsity 0.6 (49 blank cells), and the codeword phases are unifor
 
 This is the same puzzle as above, and each attempt starts from the same phases as the matching attempt above. Attempt 1 ends with 25 wrong cells. Attempt 2 solves the puzzle. As the SHIL strength grows (dashed line, right axis), the phases of the outlined cell lock to the four levels (dotted lines).
 
----
-
-## Settings of the animations
-
-| | Resonator network | Coupled oscillators |
-|---|---|---|
-| Codeword length *D* | 10,000 | 1024 |
-| Clean-up | softmax (*β* = 2) | linear, **W**<sub>*c*</sub> |
-| One attempt | up to 50 asynchronous iterations | integration (RK4, d*t* = 0.1) up to *t* = 800 |
-| Restarts | up to 50 attempts, new random estimates | up to 50 attempts, new random phases |
-| Puzzles | 9×9, unique solution, sparsity = fraction of blank cells | same |
