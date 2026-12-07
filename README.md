@@ -1,6 +1,6 @@
 # Solving Sudoku with resonator networks and coupled oscillators
 
-These animations show how a resonator network solves 9×9 Sudoku puzzles. Part 1 shows it as a discrete-time algorithm on hypervectors, and Part 2 as a network of coupled phase oscillators that computes the same thing in continuous time.
+These animations show how a resonator network solves 9×9 Sudoku puzzles. Part 1 shows it as a discrete-time algorithm on hypervectors, and Part 2 as a network of coupled phase oscillators that computes the same thing in continuous time. Part 3 shows Killer Sudoku, where support-based elimination runs first and the resonator network takes over when elimination stalls.
 
 ## Part 1: the resonator network
 
@@ -74,4 +74,39 @@ The puzzle has sparsity 0.6 (49 blank cells), and the codeword phases are unifor
 **SHIL (sub-harmonic injection locking)** adds a term −(*t*<sup>2</sup>/*τ*) sin(*Q* *φ*) to every oscillator, with *Q* = 4 and *τ* = 1.6 × 10<sup>5</sup>. The term grows with time and pulls every phase to one of the four levels 0, π/2, π and 3π/2, so the final state is discrete. The codeword phases are rounded down to the same four levels.
 
 This is the same puzzle as above, and each attempt starts from the same phases as the matching attempt above. Attempt 1 ends with 25 wrong cells. Attempt 2 solves the puzzle. As the SHIL strength grows (dashed line, right axis), the phases of the outlined cell lock to the four levels (dotted lines).
+
+---
+
+## Part 3: Killer Sudoku
+
+Killer Sudoku puzzles have no givens. The grid is divided into cages (dashed outlines): the digits of a cage are all different and add up to the number in its corner. The puzzles are from [Daily Killer Sudoku](https://www.dailykillersudoku.com), and the codewords have *D* = 10,000 elements.
+
+**45 rule.** Every row, column and box sums to 45, so the cage sums fix the sums of some other groups of cells. This decodes some cells directly and adds new cages of up to three cells.
+
+**Support-based elimination.** Every cage is represented by a target: the bundle of the bindings of all groups of digits that can fill it. Every cell is represented by the bundle of its candidates. Unbinding the other cells of a cage from its target and comparing the result with **v**<sub>*d*</sub> gives the *support* of digit *d* in a cell. The support approximately counts the ways to complete the cage with *d* in that cell, and a candidate is removed when its support falls below 0.5. Two rules use the rows, columns and boxes: a decided digit is removed from the other cells of its row, column and box, and a digit that only one cell of a unit can still take is placed there.
+
+**How to read the animations.** There is one frame per update of a cell. The first few frames of each kind are slow, and the rest are fast.
+- **Left: the grid.** Small gray digits are the candidates left, and red ones have just been removed. Large black digits are decided. Yellow marks the cells decided in this step, and green the cells of the constraint in use.
+- **Right: the update.** For elimination, the support of each candidate of the updated cell, with the threshold 0.5 as a dashed line. For the resonator network, the probabilities of the updated cell's candidates.
+
+### Elimination alone (difficulty 1)
+
+<p align="center">
+  <img src="assets/killer_elimination_d1_p94.gif" width="960" alt="Support-based elimination solving a Killer Sudoku puzzle of difficulty 1">
+</p>
+
+Puzzle 94, difficulty 1 of 10. The 45 rule decodes 6 cells and adds 31 new cages. Elimination then decides 14 cells by the end of its first round, 46 by the end of the second and all 81 by the end of the third, without a single guess.
+
+### Elimination, then the resonator network (difficulty 10)
+
+<p align="center">
+  <img src="assets/killer_cf_rs_d10_p81.gif" width="960" alt="Killer Sudoku of difficulty 10 solved by the resonator network with confidence-guided filling and restarts">
+</p>
+
+Puzzle 81, difficulty 10 of 10. Harder puzzles have fewer and larger cages. Here the 45 rule decodes 2 cells and adds 16 new cages, and elimination stalls with 79 of the 81 cells undecided.
+
+The resonator network then starts where elimination stalled. Its constraints are the rows, columns, boxes, cages and new cages, and every open cell starts from a random hypervector. Each open cell shows its most probable digit, faded if the network is uncertain. After every iteration from the second on, **confidence-guided filling** fixes the most confident cell whose most probable digit has not changed, and elimination runs again.
+
+- **Attempt 1.** The fills r6c9 = 9 and r9c7 = 9 lead to a cell with no candidate left, a contradiction.
+- **Attempt 2.** The network **restarts** where elimination stalled, from new random hypervectors and with the same codewords. The fills r8c1 = 9 and r7c3 = 3 let elimination decide every remaining cell. The puzzle is solved after 6 iterations and 4 fills in total.
 
