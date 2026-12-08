@@ -1,3 +1,5 @@
 title: Solving Sudoku with resonator networks and coupled oscillators
 description: Animations of a resonator network and of coupled phase oscillators solving 9×9 Sudoku puzzles
 theme: jekyll-theme-primer
+exclude:
+  - code
