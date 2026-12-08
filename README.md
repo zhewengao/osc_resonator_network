@@ -110,3 +110,8 @@ The resonator network then starts where deduction stalled. Its constraints are t
 - **Attempt 1.** The fills r6c9 = 9 and r9c7 = 9 lead to a cell with no candidate left, a contradiction.
 - **Attempt 2.** The network **restarts** where deduction stalled, from new random hypervectors and with the same codewords. The fills r8c1 = 9 and r7c3 = 3 let deduction decide every remaining cell. The puzzle is solved after 6 iterations and 4 fills in total.
 
+---
+
+## Code
+
+The code and data behind the figures and tables of the paper are in [`code/`](https://github.com/zhewengao/osc_resonator_network/tree/main/code), with a guide to the script that makes each figure.
