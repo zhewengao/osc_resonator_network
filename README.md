@@ -11,7 +11,7 @@ Numbers are represented by *hypervectors*, random high-dimensional vectors: two 
 *Binding*, denoted by $\odot$, is the component-wise product, so that the phases add, and $\bigodot_{m=1}^{M} \mathbf{a}_m = \mathbf{a}_1 \odot \cdots \odot \mathbf{a}_M$ denotes a sequence of bindings. *Unbinding* is binding with the component-wise complex conjugate $\overline{\mathbf{b}}$, which subtracts the phases of $\mathbf{b}$; since $\mathbf{b} \odot \overline{\mathbf{b}} = \mathbf{1}$, it removes $\mathbf{b}$ from the bound hypervector. *Superposition* adds hypervectors component-wise. The components of the result no longer have unit magnitude; the magnitude normalization
 
 ```math
-\operatorname{norm}(\mathbf{z})_\ell = \frac{z_\ell}{|z_\ell|}, \qquad \ell = 1, \dots, D,
+\mathrm{norm}(\mathbf{z})_\ell = \frac{z_\ell}{|z_\ell|}, \qquad \ell = 1, \dots, D,
 ```
 
 keeps the phase of every component $z_\ell$ of a vector $\mathbf{z} \in \mathbb{C}^D$ and sets its magnitude to one. The inner product of $\mathbf{a}, \mathbf{b} \in \mathbb{C}^D$ is $\langle \mathbf{a}, \mathbf{b} \rangle = \mathbf{a}^{\top}\mathbf{b} = \sum_{\ell=1}^{D} \overline{a_\ell} b_\ell$, where $\top$ denotes the conjugate transpose, and the L2 norm is $\lVert \mathbf{a} \rVert = \sqrt{\langle \mathbf{a}, \mathbf{a} \rangle}$. The *complex similarity* of $\mathbf{a}$ and $\mathbf{b}$ is
@@ -71,10 +71,10 @@ where $\beta \gt 0$ is the inverse temperature: the larger $\beta$, the more the
 *4) Clean-up.* The estimate is replaced by the phase-normalized superposition of the candidate hypervectors, weighted by their probabilities,
 
 ```math
-\hat{\mathbf{x}}_c \leftarrow \operatorname{norm}\Big( \sum_{d \in \mathcal{C}_c} p_c(d)\, \mathbf{v}(d) \Big).
+\hat{\mathbf{x}}_c \leftarrow \mathrm{norm}\Big( \sum_{d \in \mathcal{C}_c} p_c(d)\, \mathbf{v}(d) \Big).
 ```
 
-This step is referred to as the *softmax clean-up*. In a *linear clean-up*, the probabilities are replaced by the inner products of the candidate hypervectors with the residual, $`\hat{\mathbf{x}}_c \leftarrow \operatorname{norm}\big( \sum_{d \in \mathcal{C}_c} \langle \mathbf{v}(d), \mathbf{r}_c \rangle \mathbf{v}(d) \big)`$, and each blank cell is read out as the candidate with the largest $|\delta(\mathbf{v}(d), \mathbf{r}_c)|$ instead of the most probable one.
+This step is referred to as the *softmax clean-up*. In a *linear clean-up*, the probabilities are replaced by the inner products of the candidate hypervectors with the residual, $`\hat{\mathbf{x}}_c \leftarrow \mathrm{norm}\big( \sum_{d \in \mathcal{C}_c} \langle \mathbf{v}(d), \mathbf{r}_c \rangle \mathbf{v}(d) \big)`$, and each blank cell is read out as the candidate with the largest $|\delta(\mathbf{v}(d), \mathbf{r}_c)|$ instead of the most probable one.
 
 Updates are performed either *synchronously*, in which case all blank cells are updated from the estimates of the previous iteration, or *asynchronously*, in which case the blank cells are updated one at a time, in a random order in every iteration, each using the most recent estimates of the other cells. The animations below use asynchronous updates and the softmax clean-up.
 
