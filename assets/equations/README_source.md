@@ -1,12 +1,12 @@
 # Solving Sudoku with resonator networks and coupled oscillators
 
-This page shows how a resonator network solves 9×9 Sudoku puzzles. Every row, column, and block of a puzzle poses a factorization problem in which the blank cells are the unknown factors, and the resonator network solves these problems jointly by searching in superposition. Part 1 presents the resonator network as a discrete-time algorithm on hypervectors, and Part 2 its implementation with coupled phase oscillators, which evolve in parallel and in continuous time. Part 3 shows Killer Sudoku, where support-based deduction runs first and the resonator network continues when deduction stalls.
+This page shows how a resonator network [[1]](#references), [[2]](#references) solves 9×9 Sudoku puzzles. Every row, column, and block of a puzzle poses a factorization problem in which the blank cells are the unknown factors, and the resonator network solves these problems jointly by searching in superposition. Part 1 presents the resonator network as a discrete-time algorithm on hypervectors, and Part 2 its implementation with coupled phase oscillators [[3]](#references), which evolve in parallel and in continuous time. Part 3 shows Killer Sudoku, where support-based deduction runs first and the resonator network continues when deduction stalls.
 
 ## Part 1: the resonator network
 
 ### Fourier holographic reduced representations
 
-Numbers are represented by *hypervectors*, random high-dimensional vectors: two randomly drawn hypervectors are nearly orthogonal with high probability, with a similarity that fluctuates around zero with a standard deviation of order $1/\sqrt{D}$, where $D$ is the dimension. In Fourier holographic reduced representations (FHRR), a hypervector $\mathbf{a} \in \mathbb{C}^D$ has components of unit magnitude, $a_\ell = e^{\mathrm{i}\theta_\ell}$ for $\ell = 1, \dots, D$, where $\theta_\ell \in [0, 2\pi)$ is the phase of the $\ell$-th component. In vector form, $\mathbf{a} = e^{\mathrm{i}\boldsymbol{\theta}}$, with the exponential applied component-wise. The phases of a random hypervector are drawn independently and uniformly from $[0, 2\pi)$.
+Numbers are represented by *hypervectors*, random high-dimensional vectors: two randomly drawn hypervectors are nearly orthogonal with high probability, with a similarity that fluctuates around zero with a standard deviation of order $1/\sqrt{D}$, where $D$ is the dimension. In Fourier holographic reduced representations (FHRR) [[4]](#references), a hypervector $\mathbf{a} \in \mathbb{C}^D$ has components of unit magnitude, $a_\ell = e^{\mathrm{i}\theta_\ell}$ for $\ell = 1, \dots, D$, where $\theta_\ell \in [0, 2\pi)$ is the phase of the $\ell$-th component. In vector form, $\mathbf{a} = e^{\mathrm{i}\boldsymbol{\theta}}$, with the exponential applied component-wise. The phases of a random hypervector are drawn independently and uniformly from $[0, 2\pi)$.
 
 *Binding*, denoted by $\odot$, is the component-wise product, so that the phases add, and $\bigodot_{m=1}^{M} \mathbf{a}_m = \mathbf{a}_1 \odot \cdots \odot \mathbf{a}_M$ denotes a sequence of bindings. *Unbinding* is binding with the component-wise complex conjugate $\overline{\mathbf{b}}$, which subtracts the phases of $\mathbf{b}$; since $\mathbf{b} \odot \overline{\mathbf{b}} = \mathbf{1}$, it removes $\mathbf{b}$ from the bound hypervector. *Superposition* adds hypervectors component-wise. The components of the result no longer have unit magnitude; the magnitude normalization
 
@@ -116,7 +116,7 @@ Another puzzle at sparsity 0.7 (57 blank cells). Both sides use the same codeboo
 
 ### Coupled oscillator dynamics
 
-When the resonator network is implemented with coupled oscillators, each blank cell $c$ is represented by $D$ oscillators with phases $\boldsymbol{\phi}_c \in [0, 2\pi)^D$, and $e^{\mathrm{i}\boldsymbol{\phi}_c}$ takes the role of the estimate $\hat{\mathbf{x}}_c$. Written in terms of phases, the residual becomes
+When the resonator network is implemented with coupled oscillators [[3]](#references), each blank cell $c$ is represented by $D$ oscillators with phases $\boldsymbol{\phi}_c \in [0, 2\pi)^D$, and $e^{\mathrm{i}\boldsymbol{\phi}_c}$ takes the role of the estimate $\hat{\mathbf{x}}_c$. Written in terms of phases, the residual becomes
 
 ```math
 \mathbf{r}_c = \frac{1}{3} \sum_{u \in \mathcal{U}_c} \exp\Big( \mathrm{i} \Big( \boldsymbol{\Theta} - \sum_{g \in \mathcal{G}_u} \boldsymbol{\theta}(d_g) - \sum_{q \in \mathcal{B}_u \setminus \lbrace c \rbrace} \boldsymbol{\phi}_q \Big) \Big),
@@ -133,7 +133,7 @@ where $\boldsymbol{\Theta} = \sum_{d=1}^{n} \boldsymbol{\theta}(d)$, $\mathcal{G
 
 which stores the hypervectors of the candidate numbers of the cell. Since every component of an FHRR hypervector has unit magnitude, the diagonal of $\mathbf{v}(d) \mathbf{v}(d)^{\top}$ is $\mathbf{I}_D$, so that subtracting $\mathbf{I}_D$ removes self-coupling. Since the candidate sets are fixed by the givens, $\mathbf{W}_c$ does not change during the run. Together, the factors $1/3$ and $1/D$ normalize the input, so that $|\mathbf{h}_c|$ is of order one for every $D$.
 
-**Phase dynamics.** With this input, the phases of the oscillators of each blank cell evolve according to
+**Phase dynamics.** With this input, the phases of the oscillators of each blank cell evolve as in the phasor networks of Noest [[5]](#references),
 
 ```math
 \frac{d\boldsymbol{\phi}_c}{dt} = |\mathbf{h}_c| \odot \sin\big(\arg \mathbf{h}_c - \boldsymbol{\phi}_c\big),
@@ -162,7 +162,7 @@ Since the magnitude of the complex similarity is used, this readout is invariant
 \frac{d\boldsymbol{\phi}_c}{dt} = |\mathbf{h}_c| \odot \sin\big(\arg \mathbf{h}_c - \boldsymbol{\phi}_c\big) - \frac{t^2}{\tau} \sin\big(Q \boldsymbol{\phi}_c\big),
 ```
 
-where $t$ is the time and $\tau$ is a time constant. The strength of the SHIL term $t^2/\tau$ grows over time, so that each phase is gradually driven to one of the $Q$ locking phases $2\pi q/Q$, $q = 0, \dots, Q-1$. The codebook is therefore discretized to the same $Q$ values, so that the hypervector of every number is a state that SHIL can lock to:
+where $t$ is the time and $\tau$ is a time constant. The strength of the SHIL term $t^2/\tau$ grows over time, so that each phase is gradually driven to one of the $Q$ locking phases $2\pi q/Q$, $q = 0, \dots, Q-1$, as in the discrete-state phasor networks [[6]](#references). The codebook is therefore discretized to the same $Q$ values, so that the hypervector of every number is a state that SHIL can lock to:
 
 ```math
 \tilde{\mathbf{v}}(d) = e^{\mathrm{i}\tilde{\boldsymbol{\theta}}(d)}, \qquad
@@ -238,3 +238,17 @@ The resonator network then starts where deduction stalled. Its constraints are t
 ## Code
 
 The code and data behind the figures and tables of the paper are in [`code/`](https://github.com/zhewengao/osc_resonator_network/tree/main/code), with a guide to the script that makes each figure.
+
+## References
+
+[1] E. P. Frady, S. J. Kent, B. A. Olshausen, and F. T. Sommer, “Resonator Networks, 1: An Efficient Solution for Factoring High-Dimensional, Distributed Representations of Data Structures,” *Neural Computation*, vol. 32, no. 12, pp. 2311–2331, 2020, doi: [10.1162/neco_a_01331](https://doi.org/10.1162/neco_a_01331).
+
+[2] S. J. Kent, E. P. Frady, F. T. Sommer, and B. A. Olshausen, “Resonator Networks, 2: Factorization Performance and Capacity Compared to Optimization-Based Methods,” *Neural Computation*, vol. 32, no. 12, pp. 2332–2388, 2020, doi: [10.1162/neco_a_01329](https://doi.org/10.1162/neco_a_01329).
+
+[3] C. Kymn, C. Bybee, Z. Yun, D. Kleyko, and B. Olshausen, “Oscillator associative memories facilitate high-capacity, compositional inference,” in *New Frontiers in Associative Memories*, 2025.
+
+[4] T. A. Plate, “Holographic Reduced Representations,” *IEEE Transactions on Neural Networks*, vol. 6, no. 3, pp. 623–641, 1995.
+
+[5] A. J. Noest, “Phasor Neural Networks,” in *Neural Information Processing Systems (NIPS)*, 1987, pp. 584–591.
+
+[6] A. J. Noest, “Discrete-State Phasor Neural Networks,” *Physical Review A*, vol. 38, no. 4, pp. 2196–2199, 1988.
