@@ -142,7 +142,7 @@ i.e., every phase <picture><source media="(prefers-color-scheme: dark)" srcset="
 **How to read the animations:**
 - **Left: the readout grid.** Givens are on gray, correct numbers black, and wrong numbers orange. The blue shading shows the similarity of the number read out in each cell. The outlined cell is the one whose oscillators are drawn on the right.
 - **Middle: similarities over time.** For every blank cell, the similarity of its correct number (blue) and of its most similar wrong candidate (orange).
-- **Right: phases over time.** The phases, modulo <picture><source media="(prefers-color-scheme: dark)" srcset="assets/equations/2b6dd2111418-dark.svg"><img src="assets/equations/2b6dd2111418.svg" align="absmiddle" alt="2\pi"></picture>, of the 1024 oscillators of the outlined cell.
+- **Right: phases over time.** The phases, modulo <picture><source media="(prefers-color-scheme: dark)" srcset="assets/equations/2b6dd2111418-dark.svg"><img src="assets/equations/2b6dd2111418.svg" align="absmiddle" alt="2\pi"></picture>, of 32 of the 1024 oscillators of the outlined cell.
 
 The time axis is linear up to <picture><source media="(prefers-color-scheme: dark)" srcset="assets/equations/e9cfc05d19c9-dark.svg"><img src="assets/equations/e9cfc05d19c9.svg" align="absmiddle" alt="t = 150"></picture> and logarithmic beyond.
 
