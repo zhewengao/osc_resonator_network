@@ -176,7 +176,7 @@ i.e., every phase $\theta_\ell(d)$ of $\mathbf{v}(d)$ is rounded down to a multi
 **How to read the animations:**
 - **Left: the readout grid.** Givens are on gray, correct numbers black, and wrong numbers orange. The blue shading shows the similarity of the number read out in each cell. The outlined cell is the one whose oscillators are drawn on the right.
 - **Middle: similarities over time.** For every blank cell, the similarity of its correct number (blue) and of its most similar wrong candidate (orange).
-- **Right: phases over time.** The phases, modulo $2\pi$, of the 1024 oscillators of the outlined cell.
+- **Right: phases over time.** The phases, modulo $2\pi$, of 32 of the 1024 oscillators of the outlined cell.
 
 The time axis is linear up to $t = 150$ and logarithmic beyond.
 

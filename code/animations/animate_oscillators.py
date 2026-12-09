@@ -12,8 +12,9 @@ Each frame, at time t of the current attempt:
           blue shading = similarity of the read-out digit; the outlined cell is the one shown on the right
   middle  similarity |<v_d, x_c>|/D over time of every blank cell: the correct digit (blue) and the best wrong
           candidate (orange)
-  right   phase (mod 2 pi) of each of the D oscillators of the outlined cell over time; with SHIL the Q locking phases
-          (dotted) and the SHIL strength t^2 / tau (dashed, right axis)
+  right   phase (mod 2 pi) of 32 of the D oscillators of the outlined cell over time, evenly spaced in j as the 16 of
+          the example figures; with SHIL the Q locking phases (dotted) and the SHIL strength t^2 / tau (dashed, right
+          axis)
 Time axis as in the paper: linear up to 150, logarithmic beyond.
 
   JAX_PLATFORMS=cpu python animate_oscillators.py                  # sparsity 0.7, puzzle seed 88, run 0, 2 attempts
@@ -58,6 +59,7 @@ from PIL import Image                                        # noqa: E402
 
 BLUE, VERMILION, LIGHT, GREEN, OUTLINE = "#0072B2", "#D55E00", "#E6E6E6", "#2e7d32", "#7a5195"
 LIN = 150.0                                                  # time axis: linear up to here, logarithmic beyond
+N_PHASES = 32                                                # phases drawn of the outlined cell
 PI_LABELS = ["0", "π/2", "π", "3π/2", "2π"]
 
 
@@ -121,7 +123,8 @@ def render(p, attempts, shil, sparsity, path):
         wrong = (grids[:, blank] != sol[blank]).sum(1)
         true = sims[:, blank, sol[blank]]
         other = np.max(np.where((cand[blank] & (np.arange(9) != sol[blank, None]))[None], sims[:, blank], 0.0), -1)
-        ph = np.mod(at["phi_sel"], 2 * np.pi)
+        j = np.linspace(0, D, N_PHASES, endpoint=False).astype(int)                     # evenly spaced in j
+        ph = np.mod(at["phi_sel"][:, j], 2 * np.pi)
         ph = np.where(np.abs(np.diff(ph, axis=0, prepend=ph[:1])) > np.pi, np.nan, ph)     # break lines at wraps
         valid = at["valid"]
         solved = bool(valid[-1])
@@ -173,17 +176,18 @@ def render(p, attempts, shil, sparsity, path):
             sx.legend(loc="upper left", fontsize=8, frameon=True, framealpha=0.95, edgecolor="0.8", fancybox=False,
                       handlelength=1.5)
 
-            # phases of the D oscillators of the outlined cell, as panel_phases of the notebook
+            # phases of N_PHASES of the D oscillators of the outlined cell, as panel_phases of the notebook
             px = fig.add_axes([0.685, 0.14, 0.255 if shil else 0.29, 0.66])
-            px.set_prop_cycle(color=plt.cm.viridis(np.linspace(0.05, 0.9, D)))
-            px.plot(ts_all[:n], ph[:n], lw=2.2, alpha=0.35)             # thick, so the locked phases show as bands
+            px.set_prop_cycle(color=plt.cm.viridis(np.linspace(0.05, 0.9, N_PHASES)))
+            px.plot(ts_all[:n], ph[:n], lw=1.3, alpha=0.85)
             px.axvline(ti, color="k", lw=1.0, ls=":", zorder=4)
             for q in (range(Q + 1) if shil else []):
                 px.axhline(2 * np.pi * q / Q, color="0.5", lw=0.5, ls=":")
             px.set_ylim(-0.15, 2 * np.pi + 0.15)
             px.set_yticks([np.pi * q / 2 for q in range(5)]); px.set_yticklabels(PI_LABELS)
             time_axis(px)
-            px.set_xlabel("Time t"); px.set_ylabel(r"Phase $\phi_{c,j}$ (mod $2\pi$), outlined cell")
+            px.set_xlabel("Time t")
+            px.set_ylabel(r"Phase $\phi_{c,j}$ (mod $2\pi$), outlined cell" + f"\n{N_PHASES} of its {D} oscillators")
             if shil:
                 p2 = px.twinx()
                 p2.plot(ts_all[:n], ts_all[:n] ** 2 / tau, color="k", lw=1.0, ls="--")
