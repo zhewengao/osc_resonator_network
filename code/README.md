@@ -58,7 +58,7 @@ to `figures/output/`; the others go to the `results/` folder of their section.
 |---|---|---|
 | A 9×9 puzzle and its solution (`sudoku_example`) | `figures/plot_figure.ipynb`, "Figure 1" → `sudoku_example_ieee` | generated puzzle |
 | A Killer Sudoku and its solution (`killer_sudoku_example`) | `figures/plot_figure.ipynb`, "An example Killer Sudoku" → `killer_example_ieee` | puzzle 94 |
-| Resonator networks on 4×4, 9×9 and 16×16 puzzles (`summary_main_ieee`) | `figures/plot_figure.ipynb`, "The six figures above as two" | `1_resonator_network/results/`: `phase8_new.csv`, `data_collect.csv`, `data_collect_uni_false.csv`, `phase12_search_space.csv` |
+| Resonator networks on 4×4, 9×9 and 16×16 puzzles (`summary_main_ieee`) | `figures/plot_figure.ipynb`, "The six figures above as two" | `1_resonator_network/results/`: `phase8_new.csv`, `data_collect.csv`, `data_collect_uni_false.csv`; (c) `haverkort_protocol.csv` |
 | Puzzles solved against sparsity: elimination, naked singles, restarts, confidence-guided filling (`ablation_combined_50`) | `1_resonator_network/ablation.ipynb`, section 5 → `ablation_combined` | `confidence_fixing_success.csv`, `ablation_hard_puzzles.json` |
 | Two runs of the coupled oscillators, without and with SHIL (`fig_shil_noshil_example`) | `2_coupled_oscillators`: `python run_cell.py cells/fig_shil_noshil_example.py` | `fig_main_s06_sim.npz` (simulated again if missing) |
 | Coupled oscillators against sparsity (`fig_sparsity_restart50_1x4`) | `python run_cell.py cells/fig_sparsity_restart50.py` | `e1_success*.csv` |
@@ -91,6 +91,10 @@ The figure of the 45 rule on puzzle 94 (`Figure_decode_killer_sudoku_examples_pu
 - `python data_collect.py --sizes 4 9` writes `data_collect.csv`, and
   `python data_collect.py --sizes 16 --non-unique --csv results/data_collect_uni_false.csv` the 16×16 runs
   (stopped during sparsity 0.35).
+- `python haverkort_protocol.py --dim 100` writes `haverkort_protocol.csv`: the resonator network under the
+  benchmark protocol of Haverkort et al. (arXiv:2508.02250), for the comparison with their oscillatory and Hopfield
+  networks. Per grid size, 10 solved grids, 100 random maskings per grid and sparsity 0.1-0.5 (a unique solution is not
+  required), 10 runs per puzzle; every run records whether it reaches a valid grid and whether that is the original.
 - `ablation.ipynb` runs elimination and naked singles on 1000 puzzles per sparsity, finds the puzzles that each rule
   cannot solve (`ablation_hard_puzzles.json`), runs the resonator network on all of them with `confidence_fixing.solve`
   (with and without restarts and confidence-guided filling, at most 50 iterations per attempt and 2500 in total),
